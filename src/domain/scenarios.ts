@@ -21,7 +21,7 @@ export interface DemoScenarioOption {
 
 export const DEMO_SCENARIO_OPTIONS: DemoScenarioOption[] = [
   { id: 'received', label: 'Заявка принята' },
-  { id: 'matching', label: 'Идёт подбор', badge: '9 из 10 · учебная' },
+  { id: 'matching', label: 'Идёт подбор', badge: '9/10' },
   { id: 'proposal_ready', label: 'Предложение готово' },
   { id: 'fulfilling', label: 'В отгрузке' },
   { id: 'completed', label: 'Выполнен' },
@@ -100,6 +100,19 @@ function computeShippingGroups(items: OrderItem[]): ShippingEtaGroup[] {
       isPending: meta.isPending,
     }))
     .sort((a, b) => Number(a.isPending) - Number(b.isPending));
+}
+
+function computeEarliestShippingEta(
+  scenarioId: OrderProcessingStatus,
+  matchedItems: OrderItem[]
+): string {
+  if (scenarioId === 'completed') return 'Отгружено';
+  if (matchedItems.length === 0) return 'Уточняется';
+  const hasFastBatch = matchedItems.some((item) =>
+    item.shippingEta?.startsWith('2-3')
+  );
+  if (hasFastBatch) return '2–3 раб. дня';
+  return matchedItems[0]?.shippingEta ?? 'Уточняется';
 }
 
 function buildTimeline(
@@ -194,6 +207,9 @@ export function buildOrderView(
   const matchedCount = matchedItems.length;
   const pendingCount = pendingItems.length;
   const totalCount = items.length;
+  const totalUnitsCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const matchedUnitsCount = matchedItems.reduce((sum, item) => sum + item.quantity, 0);
+  const pendingUnitsCount = pendingItems.reduce((sum, item) => sum + item.quantity, 0);
   const isPreliminaryTotal = pendingCount > 0;
   const paymentStatus = paymentOverride ?? getDefaultPaymentStatus(scenarioId);
   const stepMeta = PROCESSING_STEP_MAP[scenarioId];
@@ -253,6 +269,10 @@ export function buildOrderView(
     matchedCount,
     pendingCount,
     totalCount,
+    totalUnitsCount,
+    matchedUnitsCount,
+    pendingUnitsCount,
+    earliestShippingEta: computeEarliestShippingEta(scenarioId, matchedItems),
     evaluatedTotalKopecks,
     isPreliminaryTotal,
     invoiceAvailable,

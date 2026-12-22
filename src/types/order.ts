@@ -82,6 +82,10 @@ export interface OrderScenarioView {
   matchedCount: number;
   pendingCount: number;
   totalCount: number;
+  totalUnitsCount: number;
+  matchedUnitsCount: number;
+  pendingUnitsCount: number;
+  earliestShippingEta: string;
   evaluatedTotalKopecks: number;
   isPreliminaryTotal: boolean;
   invoiceAvailable: boolean;

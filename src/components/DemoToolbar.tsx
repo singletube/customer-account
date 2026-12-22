@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { DEMO_SCENARIO_OPTIONS } from '../domain/scenarios';
 import { PAYMENT_STATUS_META } from '../domain/statuses';
@@ -31,15 +32,20 @@ export function DemoToolbar({
   return (
     <section
       aria-label="Панель демонстрации прототипа"
-      className="border-b border-indigo-200/80 bg-indigo-50/60"
+      className="border-b border-slate-800 bg-[#0B1120] text-slate-200"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="mr-1 flex items-center gap-1.5 text-xs font-semibold text-indigo-950">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-600" />
-            <span>Демо-режим:</span>
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+          <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
+            <span className="hidden sm:inline">Демо-сценарий</span>
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Этап обработки заявки">
+
+          <div
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-slate-800/80 p-1"
+            role="group"
+            aria-label="Этап обработки заявки"
+          >
             {DEMO_SCENARIO_OPTIONS.map((option) => {
               const active = option.id === scenarioId;
               return (
@@ -48,21 +54,27 @@ export function DemoToolbar({
                   type="button"
                   onClick={() => onSelectScenario(option.id)}
                   aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${
-                    active
-                      ? 'bg-indigo-700 text-white shadow-xs'
-                      : 'border border-indigo-200/90 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+                    active ? 'font-semibold text-slate-950' : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  <span>{option.label}</span>
+                  {active ? (
+                    <motion.span
+                      layoutId="demo-active-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-md bg-white shadow-xs"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{option.label}</span>
                   {option.badge ? (
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      className={`relative z-10 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
                         active
-                          ? 'bg-indigo-500/50 text-indigo-50'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-amber-500/20 text-amber-300'
                       }`}
                     >
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                       {option.badge}
                     </span>
                   ) : null}
@@ -72,16 +84,16 @@ export function DemoToolbar({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-xs font-medium text-indigo-950">
-            <span className="text-slate-600">Оплата отдельно:</span>
+        <div className="flex items-center justify-between gap-2 lg:justify-end">
+          <label className="flex items-center gap-2 text-xs">
+            <span className="text-slate-400">Оплата отдельно:</span>
             <select
               value={paymentOverride ?? 'auto'}
               onChange={(e) => {
                 const val = e.target.value;
                 onSelectPaymentOverride(val === 'auto' ? null : (val as PaymentStatus));
               }}
-              className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-100 transition hover:border-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
             >
               {PAYMENT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -95,9 +107,9 @@ export function DemoToolbar({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-700"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-3 w-3 text-slate-400" />
               <span>Сбросить</span>
             </button>
           ) : null}

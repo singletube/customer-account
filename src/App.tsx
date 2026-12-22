@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DemoToolbar } from './components/DemoToolbar';
 import { Header } from './components/Header';
-import { ItemsSection } from './components/ItemsSection';
+import { InvoicePreviewModal } from './components/InvoicePreviewModal';
+import { ItemsSection, type ItemFilter } from './components/ItemsSection';
 import { OrderHeroCard } from './components/OrderHeroCard';
 import { OrderSummarySidebar } from './components/OrderSummarySidebar';
 import { OrderTimeline } from './components/OrderTimeline';
 import { StatusGuideModal } from './components/StatusGuideModal';
+import { ToastStack, type ToastMessage } from './components/ToastStack';
 import { buildOrderView } from './domain/scenarios';
 import type { OrderProcessingStatus, PaymentStatus } from './types/order';
 
@@ -32,6 +35,21 @@ export function App() {
   );
   const [paymentOverride, setPaymentOverride] = useState<PaymentStatus | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [invoicePreviewOpen, setInvoicePreviewOpen] = useState(false);
+  const [itemFilter, setItemFilter] = useState<ItemFilter>('all');
+  const [highlightedItemId, setHighlightedItemId] = useState<number | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const addToast = useCallback(
+    (text: string, tone: ToastMessage['tone'] = 'success') => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
+      window.setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 3000);
+    },
+    []
+  );
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -51,46 +69,121 @@ export function App() {
   function handleReset() {
     setScenarioId('matching');
     setPaymentOverride(null);
+    setItemFilter('all');
+    addToast('Восстановлено исходное состояние заявки (9 из 10)', 'info');
+  }
+
+  function handleSimulateItem10Match() {
+    setScenarioId('proposal_ready');
+    setItemFilter('all');
+    addToast('Позиция №10 подобрана · итоговая сумма 137 706 ₽', 'celebrate');
+  }
+
+  function handleFocusPendingItem() {
+    const firstPending = orderView.items.find((i) => i.status === 'pending');
+    if (!firstPending) return;
+
+    if (itemFilter === 'matched') {
+      setItemFilter('all');
+    }
+
+    window.setTimeout(() => {
+      const target =
+        document.getElementById(`item-row-${firstPending.id}`) ??
+        document.getElementById(`item-card-${firstPending.id}`) ??
+        document.getElementById('items-section');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setHighlightedItemId(firstPending.id);
+      window.setTimeout(() => setHighlightedItemId(null), 1800);
+    }, 60);
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FA] text-[#0F172A]">
-      <Header orderNumber={orderView.number} onOpenGuide={() => setGuideOpen(true)} />
+    <MotionConfig reducedMotion="user">
+      <div className="bg-portal-canvas min-h-screen text-[#0F172A]">
+        <DemoToolbar
+          scenarioId={scenarioId}
+          paymentOverride={paymentOverride}
+          onSelectScenario={setScenarioId}
+          onSelectPaymentOverride={setPaymentOverride}
+          onReset={handleReset}
+        />
 
-      <DemoToolbar
-        scenarioId={scenarioId}
-        paymentOverride={paymentOverride}
-        onSelectScenario={setScenarioId}
-        onSelectPaymentOverride={setPaymentOverride}
-        onReset={handleReset}
-      />
+        <Header orderNumber={orderView.number} onOpenGuide={() => setGuideOpen(true)} />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="space-y-6 lg:col-span-8">
-            <OrderHeroCard order={orderView} />
-            <div className="lg:hidden">
-              <OrderSummarySidebar order={orderView} />
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-6 lg:col-span-8">
+              <OrderHeroCard
+                order={orderView}
+                onSelectStep={setScenarioId}
+                onSimulateItem10Match={handleSimulateItem10Match}
+                onDownloadPdf={() =>
+                  addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
+                }
+              />
+              <div className="lg:hidden">
+                <OrderSummarySidebar
+                  order={orderView}
+                  onFocusPendingItem={handleFocusPendingItem}
+                  onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
+                  onCopiedPayer={() =>
+                    addToast(`Реквизиты ${orderView.payer.name} скопированы`)
+                  }
+                  onDownloadPdf={() =>
+                    addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
+                  }
+                />
+              </div>
+              <ItemsSection
+                order={orderView}
+                filter={itemFilter}
+                onFilterChange={setItemFilter}
+                highlightedItemId={highlightedItemId}
+                onSimulateItem10Match={handleSimulateItem10Match}
+                onCopiedSku={(sku) => addToast(`Артикул ${sku} скопирован`)}
+                onExportedCsv={() =>
+                  addToast(`Таблица позиций выгружена в CSV`)
+                }
+              />
+              <OrderTimeline events={orderView.timeline} />
             </div>
-            <ItemsSection order={orderView} />
-            <OrderTimeline events={orderView.timeline} />
+
+            <div className="hidden lg:col-span-4 lg:block">
+              <OrderSummarySidebar
+                order={orderView}
+                onFocusPendingItem={handleFocusPendingItem}
+                onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
+                onCopiedPayer={() =>
+                  addToast(`Реквизиты ${orderView.payer.name} скопированы`)
+                }
+                onDownloadPdf={() =>
+                  addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
+                }
+              />
+            </div>
           </div>
+        </main>
 
-          <div className="hidden lg:col-span-4 lg:block">
-            <OrderSummarySidebar order={orderView} />
+        <footer className="mt-10 border-t border-slate-200/80 bg-white py-5">
+          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+            <span>Прототип кабинета покупателя · Заявка № {orderView.number}</span>
+            <span>Все реквизиты и документы учебные; счёт не предназначен для оплаты.</span>
           </div>
-        </div>
-      </main>
+        </footer>
 
-      <footer className="mt-10 border-t border-slate-200 bg-white py-5">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <span>Прототип кабинета покупателя · Заявка № {orderView.number}</span>
-          <span>Все реквизиты и документы учебные; счёт не предназначен для оплаты.</span>
-        </div>
-      </footer>
-
-      <StatusGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
-    </div>
+        <StatusGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+        <InvoicePreviewModal
+          open={invoicePreviewOpen}
+          order={orderView}
+          onClose={() => setInvoicePreviewOpen(false)}
+          onDownloadPdf={() =>
+            addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
+          }
+        />
+        <ToastStack toasts={toasts} />
+      </div>
+    </MotionConfig>
   );
 }
 
