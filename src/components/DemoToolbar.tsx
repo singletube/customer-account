@@ -58,9 +58,9 @@ export function DemoToolbar({
   return (
     <aside
       aria-label="Панель демонстрации прототипа"
-      className="fixed bottom-4 left-1/2 z-40 max-w-[calc(100vw-24px)] -translate-x-1/2"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3"
     >
-      <div className="flex items-center gap-1.5 rounded-2xl border border-white/12 bg-zinc-950/92 px-2 py-1.5 text-zinc-200 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+      <div className="pointer-events-auto flex max-w-full items-center gap-1.5 rounded-2xl border border-white/12 bg-zinc-950/92 px-2 py-1.5 text-zinc-200 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl">
         <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
           <div className="hidden items-center gap-1.5 pl-2 pr-1 text-[11px] font-medium text-zinc-400 md:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
