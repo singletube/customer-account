@@ -4,9 +4,13 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ClipboardList,
   Clock3,
   Download,
+  FileCheck2,
   Package,
+  PackageCheck,
+  SearchCheck,
   Sparkles,
   Truck,
 } from 'lucide-react';
@@ -35,10 +39,26 @@ const PROCESSING_BADGE_STYLES: Record<OrderScenarioView['processingStatus'], str
 
 const TOP_BAR_ACCENT: Record<OrderScenarioView['processingStatus'], string> = {
   received: 'from-slate-400 via-slate-500 to-slate-400',
-  matching: 'from-blue-600 via-indigo-600 to-amber-500',
-  proposal_ready: 'from-indigo-600 via-blue-600 to-indigo-500',
+  matching: 'from-blue-600 via-cyan-500 to-amber-500',
+  proposal_ready: 'from-indigo-600 via-blue-600 to-violet-500',
   fulfilling: 'from-sky-500 via-blue-600 to-emerald-500',
   completed: 'from-emerald-500 via-teal-500 to-emerald-600',
+};
+
+const SPOTLIGHT_THEME: Record<OrderScenarioView['processingStatus'], string> = {
+  received: 'border-slate-200 bg-gradient-to-r from-slate-50 to-slate-100/50',
+  matching: 'border-blue-200/80 bg-gradient-to-r from-blue-50/90 via-sky-50/50 to-amber-50/40',
+  proposal_ready: 'border-indigo-200 bg-gradient-to-r from-indigo-50/90 to-violet-50/60',
+  fulfilling: 'border-sky-200 bg-gradient-to-r from-sky-50/90 to-emerald-50/40',
+  completed: 'border-emerald-200 bg-gradient-to-r from-emerald-50/90 to-teal-50/50',
+};
+
+const STEP_ICONS: Record<OrderProcessingStatus, typeof ClipboardList> = {
+  received: ClipboardList,
+  matching: SearchCheck,
+  proposal_ready: FileCheck2,
+  fulfilling: Truck,
+  completed: PackageCheck,
 };
 
 export function OrderHeroCard({
@@ -53,7 +73,11 @@ export function OrderHeroCard({
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-14px_rgba(15,23,42,0.1)]">
-      <div className={`h-1 w-full bg-gradient-to-r transition-all duration-500 ${TOP_BAR_ACCENT[order.processingStatus]}`} />
+      <div
+        className={`h-1.5 w-full bg-gradient-to-r transition-all duration-500 ${
+          TOP_BAR_ACCENT[order.processingStatus]
+        }`}
+      />
 
       <div className="p-5 sm:p-6">
         {/* Top row: Order ID + Dual independent statuses */}
@@ -63,7 +87,7 @@ export function OrderHeroCard({
               <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[28px]">
                 Заявка № {order.number}
               </h1>
-              <span className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
+              <span className="rounded-lg border border-blue-200/80 bg-blue-50/70 px-2.5 py-0.5 text-xs font-semibold text-blue-800 tabular-nums">
                 {order.matchedCount} из {order.totalCount} подобрано
               </span>
             </div>
@@ -106,13 +130,12 @@ export function OrderHeroCard({
           </div>
         </div>
 
-        {/* Interactive 5-step horizontal stepper with animated progress beam */}
+        {/* Expressive 5-step Icon Journey Map (desktop & tablet) */}
         <div className="py-5">
           <div className="relative hidden md:block">
-            {/* Background track + animated progress beam */}
             <div
               aria-hidden="true"
-              className="absolute top-4 right-[10%] left-[10%] h-0.5 rounded-full bg-slate-200"
+              className="absolute top-5 right-[10%] left-[10%] h-1 rounded-full bg-slate-100"
             >
               <motion.div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-500 to-blue-600"
@@ -129,6 +152,7 @@ export function OrderHeroCard({
                   (order.processingStatus === 'completed' && step.id === 'completed');
                 const isCurrent =
                   step.id === order.processingStatus && order.processingStatus !== 'completed';
+                const StepIcon = STEP_ICONS[step.id];
 
                 return (
                   <button
@@ -142,21 +166,25 @@ export function OrderHeroCard({
                       {isCurrent ? (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-full bg-blue-400/35 animate-ping"
+                          className="absolute inset-0 rounded-2xl bg-blue-400/30 animate-ping"
                         />
                       ) : null}
                       <motion.div
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.95 }}
-                        className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors ${
+                        whileHover={{ scale: 1.07, y: -1 }}
+                        whileTap={{ scale: 0.96 }}
+                        className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition-colors ${
                           isCompleted
-                            ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                            ? 'border-emerald-500 bg-emerald-500 text-white shadow-sm shadow-emerald-500/25'
                             : isCurrent
-                              ? 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-100 shadow-xs'
+                              ? 'border-blue-600 bg-blue-600 text-white ring-4 ring-blue-100 shadow-md shadow-blue-600/25'
                               : 'border-slate-200 bg-white text-slate-400 group-hover:border-slate-300 group-hover:text-slate-600'
                         }`}
                       >
-                        {isCompleted ? <Check className="h-4 w-4" /> : step.order}
+                        {isCompleted ? (
+                          <Check className="h-4.5 w-4.5" />
+                        ) : (
+                          <StepIcon className="h-4.5 w-4.5" />
+                        )}
                       </motion.div>
                     </div>
 
@@ -171,6 +199,17 @@ export function OrderHeroCard({
                     >
                       {step.title}
                     </p>
+                    <span
+                      className={`mt-0.5 text-[10px] font-medium ${
+                        isCurrent
+                          ? 'text-blue-600'
+                          : isCompleted
+                            ? 'text-emerald-600'
+                            : 'text-slate-400'
+                      }`}
+                    >
+                      {isCompleted ? 'Пройдено' : isCurrent ? 'Сейчас здесь' : 'Далее'}
+                    </span>
                   </button>
                 );
               })}
@@ -212,9 +251,11 @@ export function OrderHeroCard({
         </div>
 
         {/* KPI Micro-Strip */}
-        <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/70 bg-slate-50/75 p-3 sm:gap-4 sm:px-4">
-          <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 hidden h-4 w-4 shrink-0 text-blue-600 sm:block" />
+        <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 p-3 sm:gap-4 sm:px-4">
+          <div className="flex items-start gap-2.5">
+            <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-100/80 text-blue-700 sm:flex">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
             <div>
               <span className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                 Позиции
@@ -224,8 +265,10 @@ export function OrderHeroCard({
               </span>
             </div>
           </div>
-          <div className="flex items-start gap-2 border-l border-slate-200/80 pl-2.5 sm:pl-4">
-            <Package className="mt-0.5 hidden h-4 w-4 shrink-0 text-slate-500 sm:block" />
+          <div className="flex items-start gap-2.5 border-l border-slate-200/80 pl-2.5 sm:pl-4">
+            <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-100/80 text-cyan-700 sm:flex">
+              <Package className="h-4 w-4" />
+            </div>
             <div>
               <span className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                 Объём заявки
@@ -238,8 +281,10 @@ export function OrderHeroCard({
               </span>
             </div>
           </div>
-          <div className="flex items-start gap-2 border-l border-slate-200/80 pl-2.5 sm:pl-4">
-            <Truck className="mt-0.5 hidden h-4 w-4 shrink-0 text-emerald-600 sm:block" />
+          <div className="flex items-start gap-2.5 border-l border-slate-200/80 pl-2.5 sm:pl-4">
+            <div className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100/80 text-emerald-700 sm:flex">
+              <Truck className="h-4 w-4" />
+            </div>
             <div>
               <span className="block text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                 Отгрузка от
@@ -251,12 +296,10 @@ export function OrderHeroCard({
           </div>
         </div>
 
-        {/* Animated narrative & action card */}
+        {/* Vivid Action Spotlight Card */}
         <div
           className={`rounded-xl border p-4 transition-colors ${
-            order.buyerActionRequired
-              ? 'border-indigo-200 bg-indigo-50/70'
-              : 'border-slate-200/90 bg-slate-50/80'
+            SPOTLIGHT_THEME[order.processingStatus]
           }`}
         >
           <AnimatePresence mode="wait">
@@ -267,12 +310,12 @@ export function OrderHeroCard({
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2 }}
             >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                    Что происходит сейчас
+                  <p className="font-display text-sm font-bold text-slate-950 sm:text-base">
+                    {order.stageHeadline}
                   </p>
-                  <p className="text-sm leading-relaxed text-slate-800">
+                  <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
                     {order.whatHappensNow}
                   </p>
                 </div>
@@ -282,7 +325,7 @@ export function OrderHeroCard({
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
                       order.buyerActionRequired
                         ? 'border-indigo-300 bg-white text-indigo-700 shadow-2xs'
-                        : 'border-slate-200 bg-white text-slate-700'
+                        : 'border-white/90 bg-white/90 text-slate-700 shadow-2xs'
                     }`}
                   >
                     {order.buyerActionRequired ? (
@@ -297,10 +340,21 @@ export function OrderHeroCard({
                     <button
                       type="button"
                       onClick={onSimulateItem10Match}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/90 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-2xs transition hover:bg-amber-100"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-100 to-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-xs transition hover:from-amber-200 hover:to-amber-100"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-amber-600" />
                       <span>Симулировать подбор №10</span>
+                    </button>
+                  ) : null}
+
+                  {order.processingStatus === 'received' ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectStep('matching')}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 shadow-xs transition hover:bg-blue-50"
+                    >
+                      <span>Показать этап подбора</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   ) : null}
 
@@ -309,7 +363,7 @@ export function OrderHeroCard({
                       href={order.invoice.url}
                       download={`invoice-${order.invoice.number}.pdf`}
                       onClick={onDownloadPdf}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-blue-800"
+                      className="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-800"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Скачать счёт PDF</span>
@@ -321,7 +375,7 @@ export function OrderHeroCard({
               <div className="mt-3 flex items-start gap-2 border-t border-slate-200/70 pt-3 text-xs text-slate-600">
                 <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <span>
-                  <strong className="font-medium text-slate-700">Что дальше:</strong>{' '}
+                  <strong className="font-medium text-slate-800">Что дальше:</strong>{' '}
                   {order.nextStepNote}
                 </span>
               </div>

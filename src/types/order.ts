@@ -13,6 +13,8 @@ export type PaymentStatus =
   | 'partially_paid'
   | 'paid';
 
+export type ItemCategoryId = 'pipes' | 'fittings' | 'valves';
+
 export interface PayerInfo {
   name: string;
   inn: string;
@@ -68,6 +70,8 @@ export interface TimelineEvent {
 export interface ShippingEtaGroup {
   label: string;
   itemCount: number;
+  unitsCount: number;
+  sharePercent: number;
   isPending: boolean;
 }
 
@@ -91,6 +95,7 @@ export interface OrderScenarioView {
   invoiceAvailable: boolean;
   invoiceTypeLabel: string;
   invoiceScopeNote: string;
+  stageHeadline: string;
   whatHappensNow: string;
   nextStepNote: string;
   buyerActionRequired: boolean;

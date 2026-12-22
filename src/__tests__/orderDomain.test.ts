@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { classifyOrderItem, computeCategoryBreakdown } from '../domain/categories';
 import { buildOrderView, DEMO_SCENARIO_OPTIONS } from '../domain/scenarios';
 import { PROCESSING_STEPS, STATUS_TRANSITIONS } from '../domain/statuses';
 import {
@@ -68,6 +69,18 @@ describe('Order domain model & scenarios', () => {
     expect(PROCESSING_STEPS).toHaveLength(5);
     expect(DEMO_SCENARIO_OPTIONS).toHaveLength(5);
     expect(STATUS_TRANSITIONS).toHaveLength(4);
+  });
+
+  it('computes accurate category breakdown summing to evaluatedTotalKopecks', () => {
+    const view = buildOrderView('matching');
+    const breakdown = computeCategoryBreakdown(view.items, view.evaluatedTotalKopecks);
+
+    expect(breakdown).toHaveLength(3);
+    const sum = breakdown.reduce((acc, b) => acc + b.totalKopecks, 0);
+    expect(sum).toBe(13178600);
+    expect(classifyOrderItem(view.items[0])).toBe('pipes');
+    expect(classifyOrderItem(view.items[8])).toBe('valves');
+    expect(classifyOrderItem(view.items[9])).toBe('fittings');
   });
 });
 

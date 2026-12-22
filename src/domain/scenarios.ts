@@ -77,18 +77,24 @@ function getDefaultPaymentStatus(scenarioId: OrderProcessingStatus): PaymentStat
 }
 
 function computeShippingGroups(items: OrderItem[]): ShippingEtaGroup[] {
-  const counts = new Map<string, { count: number; isPending: boolean }>();
+  const counts = new Map<
+    string,
+    { count: number; units: number; isPending: boolean }
+  >();
+  const totalCount = items.length || 1;
 
   for (const item of items) {
     if (item.status === 'pending' || !item.shippingEta) {
       const key = 'Уточнится после подбора';
-      const current = counts.get(key) ?? { count: 0, isPending: true };
+      const current = counts.get(key) ?? { count: 0, units: 0, isPending: true };
       current.count += 1;
+      current.units += item.quantity;
       counts.set(key, current);
     } else {
       const key = item.shippingEta;
-      const current = counts.get(key) ?? { count: 0, isPending: false };
+      const current = counts.get(key) ?? { count: 0, units: 0, isPending: false };
       current.count += 1;
+      current.units += item.quantity;
       counts.set(key, current);
     }
   }
@@ -97,6 +103,8 @@ function computeShippingGroups(items: OrderItem[]): ShippingEtaGroup[] {
     .map(([label, meta]) => ({
       label,
       itemCount: meta.count,
+      unitsCount: meta.units,
+      sharePercent: Math.round((meta.count / totalCount) * 100),
       isPending: meta.isPending,
     }))
     .sort((a, b) => Number(a.isPending) - Number(b.isPending));
@@ -113,6 +121,25 @@ function computeEarliestShippingEta(
   );
   if (hasFastBatch) return '2–3 раб. дня';
   return matchedItems[0]?.shippingEta ?? 'Уточняется';
+}
+
+function getStageHeadline(
+  scenarioId: OrderProcessingStatus,
+  matchedCount: number,
+  totalCount: number
+): string {
+  switch (scenarioId) {
+    case 'received':
+      return 'Заявка получена — менеджер начинает подбор товаров';
+    case 'matching':
+      return `${matchedCount} из ${totalCount} позиций готовы — уточняем последнюю у поставщика`;
+    case 'proposal_ready':
+      return `Все ${totalCount} позиций подобраны — можно проверять и оплачивать счёт`;
+    case 'fulfilling':
+      return 'Оплата подтверждена — комплектуем и отгружаем заказ';
+    case 'completed':
+      return 'Заказ полностью отгружен, закрывающие документы переданы';
+  }
 }
 
 function buildTimeline(
@@ -278,6 +305,7 @@ export function buildOrderView(
     invoiceAvailable,
     invoiceTypeLabel,
     invoiceScopeNote,
+    stageHeadline: getStageHeadline(scenarioId, matchedCount, totalCount),
     whatHappensNow,
     nextStepNote: stepMeta.nextStageSummary,
     buyerActionRequired,

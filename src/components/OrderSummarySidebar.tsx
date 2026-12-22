@@ -8,8 +8,8 @@ import {
   ExternalLink,
   Eye,
   Info,
+  MessageSquare,
   Receipt,
-  Truck,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { OrderScenarioView } from '../types/order';
@@ -24,6 +24,7 @@ interface OrderSummarySidebarProps {
   order: OrderScenarioView;
   onFocusPendingItem: () => void;
   onOpenInvoicePreview: () => void;
+  onOpenSupportModal: () => void;
   onCopiedPayer?: () => void;
   onDownloadPdf?: () => void;
 }
@@ -32,6 +33,7 @@ export function OrderSummarySidebar({
   order,
   onFocusPendingItem,
   onOpenInvoicePreview,
+  onOpenSupportModal,
   onCopiedPayer,
   onDownloadPdf,
 }: OrderSummarySidebarProps) {
@@ -242,42 +244,7 @@ export function OrderSummarySidebar({
         </div>
       </section>
 
-      {/* Card 2: Shipping ETAs */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <div className="flex items-center gap-2">
-          <Truck className="h-4 w-4 text-slate-500" />
-          <h2 className="font-display text-sm font-bold text-slate-900">
-            Сроки отгрузки
-          </h2>
-        </div>
-        <ul className="mt-3 space-y-2.5">
-          {order.shippingGroups.map((group) => (
-            <li
-              key={group.label}
-              className="flex items-center justify-between gap-2 text-xs"
-            >
-              <span
-                className={
-                  group.isPending ? 'font-medium text-amber-800' : 'text-slate-600'
-                }
-              >
-                {group.label}
-              </span>
-              <span
-                className={`shrink-0 rounded-md px-2 py-0.5 font-semibold tabular-nums ${
-                  group.isPending
-                    ? 'border border-amber-200/80 bg-amber-50 text-amber-800'
-                    : 'bg-slate-100 text-slate-700'
-                }`}
-              >
-                {pluralizeRu(group.itemCount, 'позиция', 'позиции', 'позиций')}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Card 3: Payer Requisites */}
+      {/* Card 2: Payer Requisites */}
       <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -337,6 +304,34 @@ export function OrderSummarySidebar({
         <p className="mt-3.5 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
           {order.payer.note}
         </p>
+      </section>
+
+      {/* Card 3: Order Manager & Support */}
+      <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center gap-3">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 font-display text-sm font-bold text-white">
+            АС
+            <span
+              title="На связи"
+              className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
+            />
+          </div>
+          <div className="min-w-0">
+            <p className="font-display text-sm font-bold text-slate-900">
+              Анна Смирнова
+            </p>
+            <p className="text-xs text-slate-500">Менеджер по комплектации</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenSupportModal}
+          className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-semibold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-800"
+        >
+          <MessageSquare className="h-3.5 w-3.5 text-blue-600" />
+          <span>Задать вопрос по заявке</span>
+        </button>
       </section>
     </aside>
   );

@@ -5,12 +5,19 @@ import { Header } from './components/Header';
 import { InvoicePreviewModal } from './components/InvoicePreviewModal';
 import { ItemsSection, type ItemFilter } from './components/ItemsSection';
 import { OrderHeroCard } from './components/OrderHeroCard';
+import { OrderInsightsStrip } from './components/OrderInsightsStrip';
 import { OrderSummarySidebar } from './components/OrderSummarySidebar';
 import { OrderTimeline } from './components/OrderTimeline';
 import { StatusGuideModal } from './components/StatusGuideModal';
+import { SupportQuestionModal } from './components/SupportQuestionModal';
 import { ToastStack, type ToastMessage } from './components/ToastStack';
 import { buildOrderView } from './domain/scenarios';
-import type { OrderProcessingStatus, PaymentStatus } from './types/order';
+import type {
+  ItemCategoryId,
+  OrderProcessingStatus,
+  PaymentStatus,
+  TimelineEvent,
+} from './types/order';
 
 const VALID_SCENARIOS: OrderProcessingStatus[] = [
   'received',
@@ -36,8 +43,11 @@ export function App() {
   const [paymentOverride, setPaymentOverride] = useState<PaymentStatus | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [invoicePreviewOpen, setInvoicePreviewOpen] = useState(false);
+  const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [itemFilter, setItemFilter] = useState<ItemFilter>('all');
+  const [selectedCategory, setSelectedCategory] = useState<ItemCategoryId | null>(null);
   const [highlightedItemId, setHighlightedItemId] = useState<number | null>(null);
+  const [userQuestions, setUserQuestions] = useState<TimelineEvent[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const addToast = useCallback(
@@ -46,7 +56,7 @@ export function App() {
       setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 3000);
+      }, 3200);
     },
     []
   );
@@ -66,17 +76,36 @@ export function App() {
     [scenarioId, paymentOverride]
   );
 
+  const combinedTimeline = useMemo(
+    () => [...orderView.timeline, ...userQuestions],
+    [orderView.timeline, userQuestions]
+  );
+
   function handleReset() {
     setScenarioId('matching');
     setPaymentOverride(null);
     setItemFilter('all');
+    setSelectedCategory(null);
     addToast('Восстановлено исходное состояние заявки (9 из 10)', 'info');
   }
 
   function handleSimulateItem10Match() {
     setScenarioId('proposal_ready');
     setItemFilter('all');
+    setSelectedCategory(null);
     addToast('Позиция №10 подобрана · итоговая сумма 137 706 ₽', 'celebrate');
+  }
+
+  function handleSubmitQuestion(questionText: string) {
+    const event: TimelineEvent = {
+      id: `question-${Date.now()}`,
+      timestamp: 'Только что',
+      title: 'Ваш вопрос передан менеджеру Анне Смирновой',
+      description: `«${questionText}»`,
+      tone: 'current',
+    };
+    setUserQuestions((prev) => [...prev, event]);
+    addToast('Вопрос отправлен менеджеру и добавлен в историю заявки');
   }
 
   function handleFocusPendingItem() {
@@ -86,6 +115,7 @@ export function App() {
     if (itemFilter === 'matched') {
       setItemFilter('all');
     }
+    setSelectedCategory(null);
 
     window.setTimeout(() => {
       const target =
@@ -122,11 +152,19 @@ export function App() {
                   addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
                 }
               />
+
+              <OrderInsightsStrip
+                order={orderView}
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+              />
+
               <div className="lg:hidden">
                 <OrderSummarySidebar
                   order={orderView}
                   onFocusPendingItem={handleFocusPendingItem}
                   onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
+                  onOpenSupportModal={() => setSupportModalOpen(true)}
                   onCopiedPayer={() =>
                     addToast(`Реквизиты ${orderView.payer.name} скопированы`)
                   }
@@ -135,18 +173,21 @@ export function App() {
                   }
                 />
               </div>
+
               <ItemsSection
                 order={orderView}
                 filter={itemFilter}
                 onFilterChange={setItemFilter}
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
                 highlightedItemId={highlightedItemId}
+                onFocusPendingItem={handleFocusPendingItem}
                 onSimulateItem10Match={handleSimulateItem10Match}
                 onCopiedSku={(sku) => addToast(`Артикул ${sku} скопирован`)}
-                onExportedCsv={() =>
-                  addToast(`Таблица позиций выгружена в CSV`)
-                }
+                onExportedCsv={() => addToast('Таблица позиций выгружена в CSV')}
               />
-              <OrderTimeline events={orderView.timeline} />
+
+              <OrderTimeline events={combinedTimeline} />
             </div>
 
             <div className="hidden lg:col-span-4 lg:block">
@@ -154,6 +195,7 @@ export function App() {
                 order={orderView}
                 onFocusPendingItem={handleFocusPendingItem}
                 onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
+                onOpenSupportModal={() => setSupportModalOpen(true)}
                 onCopiedPayer={() =>
                   addToast(`Реквизиты ${orderView.payer.name} скопированы`)
                 }
@@ -180,6 +222,12 @@ export function App() {
           onDownloadPdf={() =>
             addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
           }
+        />
+        <SupportQuestionModal
+          open={supportModalOpen}
+          orderNumber={orderView.number}
+          onClose={() => setSupportModalOpen(false)}
+          onSubmitQuestion={handleSubmitQuestion}
         />
         <ToastStack toasts={toasts} />
       </div>

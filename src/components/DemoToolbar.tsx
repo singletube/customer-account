@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { DEMO_SCENARIO_OPTIONS } from '../domain/scenarios';
 import { PAYMENT_STATUS_META } from '../domain/statuses';
 import type { OrderProcessingStatus, PaymentStatus } from '../types/order';
@@ -28,6 +28,11 @@ export function DemoToolbar({
   onReset,
 }: DemoToolbarProps) {
   const isModified = scenarioId !== 'matching' || paymentOverride !== null;
+  const currentIdx = DEMO_SCENARIO_OPTIONS.findIndex((o) => o.id === scenarioId);
+  const nextOption =
+    currentIdx >= 0 && currentIdx < DEMO_SCENARIO_OPTIONS.length - 1
+      ? DEMO_SCENARIO_OPTIONS[currentIdx + 1]
+      : null;
 
   return (
     <section
@@ -38,7 +43,7 @@ export function DemoToolbar({
         <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
           <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
             <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
-            <span className="hidden sm:inline">Демо-сценарий</span>
+            <span className="hidden sm:inline">Этапы заявки (демо)</span>
           </div>
 
           <div
@@ -82,6 +87,17 @@ export function DemoToolbar({
               );
             })}
           </div>
+
+          {nextOption ? (
+            <button
+              type="button"
+              onClick={() => onSelectScenario(nextOption.id)}
+              className="hidden shrink-0 items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:bg-sky-500/25 xl:inline-flex"
+            >
+              <span>Дальше</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          ) : null}
         </div>
 
         <div className="flex items-center justify-between gap-2 lg:justify-end">
