@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
 import { DEMO_SCENARIO_OPTIONS } from '../domain/scenarios';
 import { PAYMENT_STATUS_META } from '../domain/statuses';
 import type { OrderProcessingStatus, PaymentStatus } from '../types/order';
@@ -12,8 +13,16 @@ interface DemoToolbarProps {
   onReset: () => void;
 }
 
+const SHORT_LABELS: Record<OrderProcessingStatus, string> = {
+  received: 'Принята',
+  matching: 'Подбор',
+  proposal_ready: 'Готово',
+  fulfilling: 'Отгрузка',
+  completed: 'Выполнен',
+};
+
 const PAYMENT_OPTIONS: Array<{ value: PaymentStatus | 'auto'; label: string }> = [
-  { value: 'auto', label: 'По сценарию' },
+  { value: 'auto', label: 'Оплата: авто' },
   { value: 'not_invoiced', label: PAYMENT_STATUS_META.not_invoiced.label },
   { value: 'unpaid', label: PAYMENT_STATUS_META.unpaid.label },
   { value: 'partially_paid', label: PAYMENT_STATUS_META.partially_paid.label },
@@ -27,30 +36,38 @@ export function DemoToolbar({
   onSelectPaymentOverride,
   onReset,
 }: DemoToolbarProps) {
+  const [collapsed, setCollapsed] = useState(false);
   const isModified = scenarioId !== 'matching' || paymentOverride !== null;
-  const currentIdx = DEMO_SCENARIO_OPTIONS.findIndex((o) => o.id === scenarioId);
-  const nextOption =
-    currentIdx >= 0 && currentIdx < DEMO_SCENARIO_OPTIONS.length - 1
-      ? DEMO_SCENARIO_OPTIONS[currentIdx + 1]
-      : null;
+
+  if (collapsed) {
+    return (
+      <div className="fixed right-4 bottom-4 z-40">
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/92 px-3.5 py-2 text-xs font-medium text-zinc-100 shadow-2xl backdrop-blur-xl transition hover:bg-zinc-900"
+        >
+          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <span>Демо-панель · {SHORT_LABELS[scenarioId]}</span>
+          <ChevronUp className="h-3.5 w-3.5 text-zinc-400" />
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <section
+    <aside
       aria-label="Панель демонстрации прототипа"
-      className="border-b border-slate-800 bg-[#0B1120] text-slate-200"
+      className="fixed bottom-4 left-1/2 z-40 max-w-[calc(100vw-24px)] -translate-x-1/2"
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-          <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-sky-400" />
-            <span className="hidden sm:inline">Этапы заявки (демо)</span>
+      <div className="flex items-center gap-1 rounded-2xl border border-white/12 bg-zinc-950/92 px-2 py-1.5 text-zinc-200 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="hidden items-center gap-1.5 pl-2 pr-1 text-[11px] font-medium text-zinc-400 md:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span>Демо</span>
           </div>
 
-          <div
-            className="flex shrink-0 items-center gap-1 rounded-lg bg-slate-800/80 p-1"
-            role="group"
-            aria-label="Этап обработки заявки"
-          >
+          <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label="Этап обработки заявки">
             {DEMO_SCENARIO_OPTIONS.map((option) => {
               const active = option.id === scenarioId;
               return (
@@ -59,27 +76,24 @@ export function DemoToolbar({
                   type="button"
                   onClick={() => onSelectScenario(option.id)}
                   aria-pressed={active}
-                  className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
-                    active ? 'font-semibold text-slate-950' : 'text-slate-300 hover:text-white'
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs transition-colors ${
+                    active ? 'font-semibold text-zinc-950' : 'text-zinc-300 hover:text-white'
                   }`}
                 >
                   {active ? (
                     <motion.span
                       layoutId="demo-active-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                      className="absolute inset-0 rounded-md bg-white shadow-xs"
+                      className="absolute inset-0 rounded-xl bg-white shadow-xs"
                     />
                   ) : null}
-                  <span className="relative z-10">{option.label}</span>
+                  <span className="relative z-10">{SHORT_LABELS[option.id]}</span>
                   {option.badge ? (
                     <span
-                      className={`relative z-10 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
-                        active
-                          ? 'bg-amber-100 text-amber-900'
-                          : 'bg-amber-500/20 text-amber-300'
+                      className={`relative z-10 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums ${
+                        active ? 'bg-amber-100 text-amber-900' : 'bg-white/10 text-amber-300'
                       }`}
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                       {option.badge}
                     </span>
                   ) : null}
@@ -88,49 +102,47 @@ export function DemoToolbar({
             })}
           </div>
 
-          {nextOption ? (
-            <button
-              type="button"
-              onClick={() => onSelectScenario(nextOption.id)}
-              className="hidden shrink-0 items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:bg-sky-500/25 xl:inline-flex"
-            >
-              <span>Дальше</span>
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          ) : null}
-        </div>
+          <div className="h-4 w-px shrink-0 bg-white/12" />
 
-        <div className="flex items-center justify-between gap-2 lg:justify-end">
-          <label className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Оплата отдельно:</span>
-            <select
-              value={paymentOverride ?? 'auto'}
-              onChange={(e) => {
-                const val = e.target.value;
-                onSelectPaymentOverride(val === 'auto' ? null : (val as PaymentStatus));
-              }}
-              className="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-100 transition hover:border-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-            >
-              {PAYMENT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <select
+            value={paymentOverride ?? 'auto'}
+            aria-label="Оплата отдельно"
+            onChange={(e) => {
+              const val = e.target.value;
+              onSelectPaymentOverride(val === 'auto' ? null : (val as PaymentStatus));
+            }}
+            className="shrink-0 rounded-xl border border-white/10 bg-white/8 px-2.5 py-1.5 text-xs font-medium text-zinc-100 transition hover:bg-white/12 focus:outline-none"
+          >
+            {PAYMENT_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value} className="bg-zinc-900 text-zinc-100">
+                {opt.label}
+              </option>
+            ))}
+          </select>
 
           {isModified ? (
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-700"
+              title="Сбросить к исходной заявке (9/10)"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/8 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
             >
-              <RotateCcw className="h-3 w-3 text-slate-400" />
-              <span>Сбросить</span>
+              <RotateCcw className="h-3 w-3" />
+              <span className="hidden sm:inline">Сбросить</span>
             </button>
           ) : null}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed(true)}
+          title="Свернуть демо-панель"
+          aria-label="Свернуть демо-панель"
+          className="shrink-0 rounded-xl border border-white/10 bg-white/5 p-1.5 text-zinc-400 transition hover:bg-white/15 hover:text-white"
+        >
+          <ChevronDown className="h-3.5 w-3.5" />
+        </button>
       </div>
-    </section>
+    </aside>
   );
 }

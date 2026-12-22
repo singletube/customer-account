@@ -7,7 +7,6 @@ export interface CategoryMeta {
   barClass: string;
   dotClass: string;
   badgeClass: string;
-  iconBgClass: string;
 }
 
 export const CATEGORY_META: Record<ItemCategoryId, CategoryMeta> = {
@@ -15,28 +14,25 @@ export const CATEGORY_META: Record<ItemCategoryId, CategoryMeta> = {
     id: 'pipes',
     label: 'Трубы НПВХ',
     shortLabel: 'Трубы',
-    barClass: 'bg-blue-600',
-    dotClass: 'bg-blue-600',
-    badgeClass: 'border-blue-200 bg-blue-50 text-blue-800',
-    iconBgClass: 'bg-blue-50 text-blue-700 border-blue-200/80',
+    barClass: 'bg-zinc-900',
+    dotClass: 'bg-zinc-900',
+    badgeClass: 'border-zinc-300 bg-zinc-100 text-zinc-900',
   },
   fittings: {
     id: 'fittings',
     label: 'Фитинги',
     shortLabel: 'Фитинги',
-    barClass: 'bg-cyan-500',
-    dotClass: 'bg-cyan-500',
-    badgeClass: 'border-cyan-200 bg-cyan-50 text-cyan-800',
-    iconBgClass: 'bg-cyan-50 text-cyan-700 border-cyan-200/80',
+    barClass: 'bg-blue-600',
+    dotClass: 'bg-blue-600',
+    badgeClass: 'border-blue-200 bg-blue-50 text-blue-800',
   },
   valves: {
     id: 'valves',
     label: 'Арматура и клапаны',
     shortLabel: 'Арматура',
-    barClass: 'bg-violet-600',
-    dotClass: 'bg-violet-600',
-    badgeClass: 'border-violet-200 bg-violet-50 text-violet-800',
-    iconBgClass: 'bg-violet-50 text-violet-700 border-violet-200/80',
+    barClass: 'bg-slate-400',
+    dotClass: 'bg-slate-400',
+    badgeClass: 'border-slate-200 bg-slate-100 text-slate-700',
   },
 };
 

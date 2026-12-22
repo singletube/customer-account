@@ -4,18 +4,15 @@ import {
   ArrowLeftRight,
   ArrowUpDown,
   Check,
-  CheckCircle2,
   ChevronDown,
   Clock3,
-  Cylinder,
+  CornerDownRight,
   Download,
-  Gauge,
   LayoutGrid,
   PackageSearch,
   Search,
   Sparkles,
   Table2,
-  Wrench,
   X,
 } from 'lucide-react';
 import { Fragment, useMemo, useState } from 'react';
@@ -39,12 +36,6 @@ interface ItemsSectionProps {
   onCopiedSku?: (sku: string) => void;
   onExportedCsv?: () => void;
 }
-
-const CATEGORY_ICONS: Record<ItemCategoryId, typeof Cylinder> = {
-  pipes: Cylinder,
-  fittings: Wrench,
-  valves: Gauge,
-};
 
 function matchesSearch(item: OrderItem, query: string): boolean {
   const q = query.trim().toLowerCase();
@@ -128,19 +119,10 @@ export function ItemsSection({
   const filterOptions: Array<{
     id: ItemFilter;
     label: string;
-    activeBg: string;
   }> = [
-    { id: 'all', label: `Все · ${order.totalCount}`, activeBg: 'bg-slate-900' },
-    {
-      id: 'matched',
-      label: `Подобрано · ${order.matchedCount}`,
-      activeBg: 'bg-emerald-700',
-    },
-    {
-      id: 'pending',
-      label: `Ожидает подбора · ${order.pendingCount}`,
-      activeBg: 'bg-amber-700',
-    },
+    { id: 'all', label: `Все · ${order.totalCount}` },
+    { id: 'matched', label: `Подобрано · ${order.matchedCount}` },
+    { id: 'pending', label: `В подборе · ${order.pendingCount}` },
   ];
 
   const firstPendingItem = order.items.find((i) => i.status === 'pending');
@@ -148,20 +130,18 @@ export function ItemsSection({
   return (
     <section
       id="items-section"
-      className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="overflow-hidden rounded-2xl border border-zinc-200/85 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_12px_32px_-20px_rgba(0,0,0,0.08)]"
     >
-      {/* Pending Spotlight Banner */}
+      {/* Calm Pending Disclaimer Strip */}
       {order.pendingCount > 0 && order.matchedCount > 0 && firstPendingItem ? (
-        <div className="flex flex-col gap-2.5 border-b border-amber-200/80 bg-gradient-to-r from-amber-50/95 via-amber-50/70 to-white px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-start gap-2.5 text-xs">
-            <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <p className="leading-relaxed text-amber-950">
-              <strong className="font-semibold">
-                {pluralizeRu(order.pendingCount, 'позиция', 'позиции', 'позиций')} ожидает
-                подбора:
-              </strong>{' '}
-              «{firstPendingItem.clientName}» ({firstPendingItem.quantity}{' '}
-              {firstPendingItem.unit}) — цена уточняется и не входит в сумму{' '}
+        <div className="flex flex-col gap-2 border-b border-amber-200/70 bg-amber-50/70 px-5 py-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-start gap-2">
+            <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <p className="leading-relaxed">
+              <strong className="font-semibold">Позиция №{firstPendingItem.id}</strong>{' '}
+              («{firstPendingItem.clientName}», {firstPendingItem.quantity}{' '}
+              {firstPendingItem.unit}) ожидает подбора у поставщика и пока не входит в
+              сумму{' '}
               <strong className="tabular-nums">
                 {formatMoneyKopecks(order.evaluatedTotalKopecks)}
               </strong>
@@ -173,40 +153,40 @@ export function ItemsSection({
             <button
               type="button"
               onClick={onFocusPendingItem}
-              className="inline-flex items-center gap-1 rounded-lg border border-amber-300/80 bg-white px-2.5 py-1 text-xs font-semibold text-amber-900 transition hover:bg-amber-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-amber-300/80 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-50"
             >
               <span>К строке №{firstPendingItem.id}</span>
-              <ArrowDownRight className="h-3.5 w-3.5" />
+              <ArrowDownRight className="h-3 w-3" />
             </button>
             <button
               type="button"
               onClick={onSimulateItem10Match}
-              className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-amber-700"
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-amber-700"
             >
               <Sparkles className="h-3 w-3" />
-              <span>Подобрать</span>
+              <span>Подобрать (демо)</span>
             </button>
           </div>
         </div>
       ) : null}
 
-      {/* Header + Filter & Search bar */}
-      <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:p-6">
+      {/* Header + Filter & Search Toolbar */}
+      <div className="flex flex-col gap-3.5 border-b border-zinc-100 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="font-display text-lg font-bold text-slate-900">
+            <h2 className="font-display text-base font-bold text-zinc-950 sm:text-lg">
               Товарные позиции
             </h2>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 tabular-nums">
+            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600 tabular-nums">
               {filteredItems.length}
-              {filteredItems.length !== order.totalCount ? ` из ${order.totalCount}` : ''}
+              {filteredItems.length !== order.totalCount ? ` / ${order.totalCount}` : ''}
             </span>
 
             {selectedCategory ? (
               <button
                 type="button"
                 onClick={() => onSelectCategory(null)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition hover:opacity-85 ${CATEGORY_META[selectedCategory].badgeClass}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition hover:opacity-85 ${CATEGORY_META[selectedCategory].badgeClass}`}
               >
                 <span>{CATEGORY_META[selectedCategory].label}</span>
                 <X className="h-3 w-3" />
@@ -215,9 +195,8 @@ export function ItemsSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Shared-element Filter pills */}
             <div
-              className="flex flex-wrap gap-1 rounded-xl bg-slate-100/80 p-1"
+              className="flex flex-wrap gap-0.5 rounded-xl bg-zinc-100 p-1"
               role="group"
               aria-label="Фильтр позиций"
             >
@@ -229,14 +208,14 @@ export function ItemsSection({
                     type="button"
                     onClick={() => onFilterChange(opt.id)}
                     className={`relative rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                      active ? 'text-zinc-950' : 'text-zinc-500 hover:text-zinc-900'
                     }`}
                   >
                     {active ? (
                       <motion.span
                         layoutId="items-filter-pill"
                         transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                        className={`absolute inset-0 rounded-lg shadow-2xs ${opt.activeBg}`}
+                        className="absolute inset-0 rounded-lg bg-white shadow-2xs"
                       />
                     ) : null}
                     <span className="relative z-10">{opt.label}</span>
@@ -245,21 +224,19 @@ export function ItemsSection({
               })}
             </div>
 
-            {/* Table / Cards View Switcher (desktop) */}
             <div
-              className="hidden items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50/80 p-0.5 md:inline-flex"
+              className="hidden items-center gap-0.5 rounded-xl border border-zinc-200 bg-zinc-50/70 p-0.5 md:inline-flex"
               role="group"
               aria-label="Вид отображения"
             >
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                title="Табличный вид"
                 aria-pressed={viewMode === 'table'}
                 className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition ${
                   viewMode === 'table'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-zinc-950 shadow-2xs'
+                    : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
                 <Table2 className="h-3.5 w-3.5" />
@@ -268,12 +245,11 @@ export function ItemsSection({
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                title="Карточный вид"
                 aria-pressed={viewMode === 'cards'}
                 className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition ${
                   viewMode === 'cards'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-zinc-950 shadow-2xs'
+                    : 'text-zinc-500 hover:text-zinc-900'
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -285,44 +261,43 @@ export function ItemsSection({
               type="button"
               onClick={handleExportCsv}
               title="Выгрузить таблицу позиций в CSV"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
             >
-              <Download className="h-3.5 w-3.5 text-slate-400" />
+              <Download className="h-3.5 w-3.5 text-zinc-400" />
               <span>CSV</span>
             </button>
           </div>
         </div>
 
-        {/* Search + Sort bar */}
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Поиск по названию из заявки, товару поставщика или артикулу…"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-9 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+              placeholder="Поиск по названию, товару поставщика или артикулу…"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 py-1.5 pr-8 pl-8.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none sm:text-[13px]"
             />
             {search ? (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Очистить поиск"
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-600"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-zinc-400 hover:text-zinc-600"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             ) : null}
           </div>
 
-          <label className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-600">
-            <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+          <label className="flex shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50/50 px-3 py-1.5 text-xs text-zinc-600">
+            <ArrowUpDown className="h-3.5 w-3.5 text-zinc-400" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as ItemSort)}
               aria-label="Сортировка позиций"
-              className="bg-transparent font-medium text-slate-800 focus:outline-none"
+              className="bg-transparent font-medium text-zinc-800 focus:outline-none"
             >
               <option value="id">По номеру</option>
               <option value="total_desc">Сначала дорогие</option>
@@ -335,11 +310,11 @@ export function ItemsSection({
       {/* Empty state */}
       {filteredItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-          <PackageSearch className="h-9 w-9 text-slate-300" />
-          <p className="mt-3 text-sm font-medium text-slate-800">
+          <PackageSearch className="h-9 w-9 text-zinc-300" />
+          <p className="mt-3 text-sm font-medium text-zinc-800">
             По вашему запросу позиции не найдены
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-zinc-500">
             Попробуйте изменить фильтр или сбросить поисковый запрос.
           </p>
           <button
@@ -349,41 +324,37 @@ export function ItemsSection({
               onSelectCategory(null);
               setSearch('');
             }}
-            className="mt-4 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="mt-4 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
           >
             Сбросить фильтры
           </button>
         </div>
       ) : (
         <>
-          {/* Desktop Table View */}
+          {/* Desktop Full-Width Specification Table */}
           {viewMode === 'table' ? (
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                  <tr className="border-b border-zinc-200/80 bg-zinc-50/60 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
                     <th className="w-14 py-3 pr-2 pl-6">№</th>
-                    <th className="py-3 pr-4">Позиция заявки → Предложение поставщика</th>
+                    <th className="py-3 pr-4">Позиция заявки и предложение поставщика</th>
                     <th className="w-24 py-3 px-3 text-right">Кол-во</th>
                     <th className="w-28 py-3 px-3 text-right">Цена</th>
-                    <th className="w-36 py-3 px-3 text-right">Сумма</th>
-                    <th className="w-48 py-3 pr-6 pl-4">Отгрузка и статус</th>
+                    <th className="w-32 py-3 px-3 text-right">Сумма</th>
+                    <th className="w-44 py-3 px-3">Отгрузка</th>
+                    <th className="w-36 py-3 pr-6 pl-3 text-right">Статус</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-zinc-100">
                   {filteredItems.map((item) => {
                     const isPending = item.status === 'pending';
                     const isHighlighted = highlightedItemId === item.id;
                     const isExpanded = expandedId === item.id;
-                    const catId = classifyOrderItem(item);
-                    const catMeta = CATEGORY_META[catId];
-                    const CatIcon = CATEGORY_ICONS[catId];
                     const exactSharePct =
                       item.lineTotalKopecks && order.evaluatedTotalKopecks > 0
                         ? (item.lineTotalKopecks / order.evaluatedTotalKopecks) * 100
                         : 0;
-                    const barPct =
-                      exactSharePct > 0 ? Math.max(5, Math.round(exactSharePct)) : 0;
 
                     return (
                       <Fragment key={item.id}>
@@ -392,109 +363,73 @@ export function ItemsSection({
                           onClick={() => setExpandedId(isExpanded ? null : item.id)}
                           className={`cursor-pointer align-top transition-colors ${
                             isPending
-                              ? 'bg-amber-50/55 shadow-[inset_3px_0_0_0_#F59E0B] hover:bg-amber-50/85'
-                              : 'hover:bg-slate-50/80'
+                              ? 'bg-amber-50/45 shadow-[inset_2px_0_0_0_#D97706] hover:bg-amber-50/75'
+                              : 'hover:bg-zinc-50/70'
                           } ${isHighlighted ? 'animate-highlight-row' : ''}`}
                         >
-                          <td className="py-4 pr-2 pl-6 text-xs font-semibold text-slate-500 tabular-nums">
+                          <td className="py-4 pr-2 pl-6 text-xs font-medium text-zinc-400 tabular-nums">
                             <div className="flex items-center gap-1">
                               <span>{item.id}</span>
                               <ChevronDown
-                                className={`h-3 w-3 text-slate-400 transition-transform ${
-                                  isExpanded ? 'rotate-180 text-blue-600' : ''
+                                className={`h-3 w-3 text-zinc-400 transition-transform ${
+                                  isExpanded ? 'rotate-180 text-zinc-900' : ''
                                 }`}
                               />
                             </div>
                           </td>
 
-                          {/* Paired clientName -> supplierName with Category Icon */}
+                          {/* Clean typographic pairing */}
                           <td className="py-4 pr-4">
-                            <div className="flex items-start gap-2.5">
-                              <div
-                                title={catMeta.label}
-                                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
-                                  isPending
-                                    ? 'border-amber-200 bg-amber-100/80 text-amber-800'
-                                    : catMeta.iconBgClass
+                            <p className="font-medium leading-snug text-zinc-950">
+                              {item.clientName}
+                            </p>
+
+                            <div className="mt-1.5 flex items-start gap-1.5 text-[13px]">
+                              <CornerDownRight
+                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                                  isPending ? 'text-amber-600' : 'text-zinc-400'
                                 }`}
-                              >
-                                {isPending ? (
-                                  <Clock3 className="h-3.5 w-3.5" />
-                                ) : (
-                                  <CatIcon className="h-3.5 w-3.5" />
-                                )}
-                              </div>
-
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                                    Из заявки
-                                  </span>
-                                  <span className="text-[10px] text-slate-300">·</span>
-                                  <span className="text-[10px] font-medium text-slate-500">
-                                    {catMeta.shortLabel}
-                                  </span>
+                              />
+                              {isPending ? (
+                                <span className="text-xs font-medium text-amber-900">
+                                  Подбираем товар у поставщиков — не включена в текущий расчёт
+                                </span>
+                              ) : (
+                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <span className="text-zinc-600">{item.supplierName}</span>
+                                  {item.supplierSku ? (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleCopySku(item.supplierSku!);
+                                      }}
+                                      title="Скопировать артикул"
+                                      className="font-mono-code inline-flex items-center gap-1 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 transition hover:bg-zinc-200"
+                                    >
+                                      <span>{item.supplierSku}</span>
+                                      {copiedSku === item.supplierSku ? (
+                                        <Check className="h-2.5 w-2.5 text-emerald-600" />
+                                      ) : null}
+                                    </button>
+                                  ) : null}
                                 </div>
-                                <p className="mt-0.5 font-medium leading-snug text-slate-900">
-                                  {item.clientName}
-                                </p>
-
-                                <div className="mt-2 ml-0.5 flex items-start gap-2 border-l-2 border-slate-200 pl-2.5">
-                                  {isPending ? (
-                                    <div className="py-0.5">
-                                      <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200/80 bg-amber-100/80 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-900">
-                                        <Clock3 className="h-3 w-3 shrink-0" />
-                                        <span>Подбираем у поставщиков</span>
-                                      </span>
-                                      <p className="mt-1 text-xs text-slate-600">
-                                        Позиция в работе — не включена в текущий счёт и итог
-                                      </p>
-                                    </div>
-                                  ) : (
-                                    <div>
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        <span className="text-[10px] font-semibold tracking-wider text-blue-700 uppercase">
-                                          Подобрано
-                                        </span>
-                                        {item.supplierSku ? (
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              handleCopySku(item.supplierSku!);
-                                            }}
-                                            title="Скопировать артикул"
-                                            className="font-mono-code inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 transition hover:bg-slate-200/80"
-                                          >
-                                            <span>{item.supplierSku}</span>
-                                            {copiedSku === item.supplierSku ? (
-                                              <Check className="h-2.5 w-2.5 text-emerald-600" />
-                                            ) : null}
-                                          </button>
-                                        ) : null}
-                                      </div>
-                                      <p className="mt-0.5 text-[13px] leading-snug text-slate-700">
-                                        {item.supplierName}
-                                      </p>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
+                              )}
                             </div>
                           </td>
 
-                          <td className="py-4 px-3 text-right whitespace-nowrap text-slate-800 tabular-nums">
-                            <span className="font-medium">{item.quantity}</span>{' '}
-                            <span className="text-xs text-slate-500">{item.unit}</span>
+                          <td className="py-4 px-3 text-right whitespace-nowrap text-zinc-700 tabular-nums">
+                            <span className="font-medium text-zinc-900">{item.quantity}</span>{' '}
+                            <span className="text-xs text-zinc-500">{item.unit}</span>
                           </td>
 
                           <td className="py-4 px-3 text-right whitespace-nowrap tabular-nums">
                             {item.unitPriceKopecks !== null ? (
-                              <span className="text-slate-700">
+                              <span className="text-zinc-600">
                                 {formatMoneyKopecks(item.unitPriceKopecks)}
                               </span>
                             ) : (
-                              <span className="inline-block rounded-md border border-amber-200/70 bg-amber-100/70 px-2 py-0.5 text-xs font-medium text-amber-900">
+                              <span className="inline-block rounded-md border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
                                 Уточняется
                               </span>
                             )}
@@ -502,74 +437,58 @@ export function ItemsSection({
 
                           <td className="py-4 px-3 text-right whitespace-nowrap tabular-nums">
                             {item.lineTotalKopecks !== null ? (
-                              <div className="inline-flex flex-col items-end">
-                                <span className="font-semibold text-slate-900">
-                                  {formatMoneyKopecks(item.lineTotalKopecks)}
-                                </span>
-                                <div
-                                  className="mt-1.5 h-1 w-16 overflow-hidden rounded-full bg-slate-100"
-                                  title={`Доля в итоге: ${exactSharePct.toFixed(1)}%`}
-                                >
-                                  <motion.div
-                                    initial={false}
-                                    animate={{ width: `${barPct}%` }}
-                                    transition={{ duration: 0.35 }}
-                                    className={`h-full rounded-full ${catMeta.barClass}`}
-                                  />
-                                </div>
-                              </div>
+                              <span className="font-semibold text-zinc-950">
+                                {formatMoneyKopecks(item.lineTotalKopecks)}
+                              </span>
                             ) : (
-                              <span className="text-xs font-medium text-amber-800/90">
+                              <span className="text-xs font-medium text-amber-800">
                                 После подбора
                               </span>
                             )}
                           </td>
 
-                          <td className="py-4 pr-6 pl-4">
+                          <td className="py-4 px-3 text-xs leading-snug text-zinc-600">
+                            {item.shippingEta ?? (
+                              <span className="text-amber-800/85">После подбора</span>
+                            )}
+                          </td>
+
+                          <td className="py-4 pr-6 pl-3 text-right whitespace-nowrap">
                             {isPending ? (
-                              <div className="space-y-1">
-                                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                                  <Clock3 className="h-3 w-3" />
-                                  Ожидает подбора
-                                </span>
-                                <p className="text-xs text-slate-500">Срок: после подбора</p>
-                              </div>
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                Ожидает подбора
+                              </span>
                             ) : (
-                              <div className="space-y-1">
-                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                                  <CheckCircle2 className="h-3 w-3" />
-                                  Подобрано
-                                </span>
-                                <p className="text-xs leading-snug text-slate-600">
-                                  {item.shippingEta}
-                                </p>
-                              </div>
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                Подобрано
+                              </span>
                             )}
                           </td>
                         </tr>
 
                         <AnimatePresence>
                           {isExpanded ? (
-                            <tr className="bg-slate-50/70">
-                              <td colSpan={6} className="p-0">
+                            <tr className="bg-zinc-50/60">
+                              <td colSpan={7} className="p-0">
                                 <motion.div
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: 'auto', opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.2 }}
+                                  transition={{ duration: 0.18 }}
                                   className="overflow-hidden"
                                 >
-                                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/70 px-6 py-3.5 text-xs">
+                                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200/70 px-6 py-3 text-xs">
                                     {isPending ? (
                                       <>
-                                        <div className="space-y-0.5 text-slate-700">
-                                          <p className="font-semibold text-amber-900">
-                                            Менеджер подбирает поставщика для «{item.clientName}» ({item.quantity} {item.unit})
-                                          </p>
-                                          <p className="text-slate-600">
-                                            После подтверждения цены позиция автоматически попадёт в расчёт и итоговый счёт.
-                                          </p>
-                                        </div>
+                                        <p className="text-zinc-600">
+                                          <strong className="font-semibold text-amber-900">
+                                            В работе у менеджера:
+                                          </strong>{' '}
+                                          уточняем наличие и цену для «{item.clientName}» (
+                                          {item.quantity} {item.unit}).
+                                        </p>
                                         {order.processingStatus === 'matching' ? (
                                           <button
                                             type="button"
@@ -577,7 +496,7 @@ export function ItemsSection({
                                               e.stopPropagation();
                                               onSimulateItem10Match();
                                             }}
-                                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-950 transition hover:bg-amber-200"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-100/80 px-3 py-1 text-xs font-semibold text-amber-950 transition hover:bg-amber-200/80"
                                           >
                                             <Sparkles className="h-3.5 w-3.5 text-amber-700" />
                                             <span>Симулировать подбор позиции №10</span>
@@ -586,22 +505,23 @@ export function ItemsSection({
                                       </>
                                     ) : (
                                       <>
-                                        <div className="flex items-center gap-2 text-slate-700">
-                                          <ArrowLeftRight className="h-3.5 w-3.5 text-blue-600" />
+                                        <div className="flex items-center gap-2 text-zinc-600">
+                                          <ArrowLeftRight className="h-3.5 w-3.5 text-zinc-400" />
                                           <span>
-                                            <strong>Расчёт:</strong> {item.quantity} {item.unit} ×{' '}
+                                            <strong>Расчёт:</strong> {item.quantity}{' '}
+                                            {item.unit} ×{' '}
                                             {formatMoneyKopecks(item.unitPriceKopecks!, {
                                               showKopecks: true,
                                             })}{' '}
                                             ={' '}
-                                            <strong>
+                                            <strong className="text-zinc-950">
                                               {formatMoneyKopecks(item.lineTotalKopecks!, {
                                                 showKopecks: true,
                                               })}
                                             </strong>
                                           </span>
                                         </div>
-                                        <span className="rounded-md border border-slate-200/80 bg-white px-2.5 py-1 font-medium text-slate-600 tabular-nums">
+                                        <span className="rounded-md border border-zinc-200 bg-white px-2.5 py-0.5 font-medium text-zinc-600 tabular-nums">
                                           Доля в оценённой сумме: {exactSharePct.toFixed(1)}%
                                         </span>
                                       </>
@@ -617,13 +537,13 @@ export function ItemsSection({
                   })}
                 </tbody>
                 <tfoot>
-                  <tr className="border-t border-slate-200 bg-slate-50/90">
-                    <td colSpan={4} className="py-4 pr-3 pl-6 text-right text-xs text-slate-600">
+                  <tr className="border-t border-zinc-200/80 bg-zinc-50/70">
+                    <td colSpan={4} className="py-3.5 pr-3 pl-6 text-right text-xs text-zinc-500">
                       {order.matchedCount === 0 ? (
                         'Итог будет рассчитан после подбора позиций'
                       ) : order.pendingCount > 0 ? (
                         <span>
-                          Итого по {order.matchedCount} оценённым позициям{' '}
+                          Предварительный итог по {order.matchedCount} оценённым позициям{' '}
                           <span className="text-amber-800">
                             (без учёта {pluralizeRu(order.pendingCount, 'позиции', 'позиций', 'позиций')} в подборе)
                           </span>
@@ -632,32 +552,31 @@ export function ItemsSection({
                         `Итого по всем ${order.totalCount} позициям`
                       )}
                     </td>
-                    <td className="font-display py-4 px-3 text-right text-base font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                    <td className="font-display py-3.5 px-3 text-right text-base font-bold text-zinc-950 tabular-nums whitespace-nowrap">
                       {order.matchedCount === 0
                         ? '—'
-                        : formatMoneyKopecks(order.evaluatedTotalKopecks)}
+                        : formatMoneyKopecks(order.evaluatedTotalKopecks, {
+                            showKopecks: true,
+                          })}
                     </td>
-                    <td className="py-4 pr-6 pl-4" />
+                    <td colSpan={2} className="py-3.5 pr-6 pl-3" />
                   </tr>
                 </tfoot>
               </table>
             </div>
           ) : null}
 
-          {/* Visual Cards View (always on mobile, optional toggle on desktop) */}
+          {/* Clean Cards View (desktop toggle & mobile) */}
           <div
             className={
               viewMode === 'cards'
                 ? 'grid grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-2'
-                : 'divide-y divide-slate-100 md:hidden'
+                : 'divide-y divide-zinc-100 md:hidden'
             }
           >
             {filteredItems.map((item) => {
               const isPending = item.status === 'pending';
               const isHighlighted = highlightedItemId === item.id;
-              const catId = classifyOrderItem(item);
-              const catMeta = CATEGORY_META[catId];
-              const CatIcon = CATEGORY_ICONS[catId];
 
               return (
                 <article
@@ -665,112 +584,90 @@ export function ItemsSection({
                   id={`item-card-${item.id}`}
                   className={`${
                     viewMode === 'cards'
-                      ? 'rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:border-slate-300'
+                      ? 'rounded-2xl border border-zinc-200/85 bg-white p-4 transition hover:border-zinc-300'
                       : 'p-4'
                   } ${
                     isPending
-                      ? 'bg-amber-50/45 shadow-[inset_3px_0_0_0_#F59E0B]'
+                      ? 'bg-amber-50/45 shadow-[inset_2px_0_0_0_#D97706]'
                       : ''
                   } ${isHighlighted ? 'animate-highlight-row' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={`flex h-6 w-6 items-center justify-center rounded-md border ${
-                          isPending
-                            ? 'border-amber-200 bg-amber-100 text-amber-800'
-                            : catMeta.iconBgClass
-                        }`}
-                      >
-                        <CatIcon className="h-3.5 w-3.5" />
-                      </div>
-                      <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                        Позиция №{item.id}
-                      </span>
-                    </div>
-
+                    <span className="text-xs font-semibold text-zinc-400 tabular-nums">
+                      Позиция №{item.id}
+                    </span>
                     {isPending ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                        <Clock3 className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                         Ожидает подбора
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                        <CheckCircle2 className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/80 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         Подобрано
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-2.5">
-                    <p className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                      Из заявки
-                    </p>
-                    <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                      {item.clientName}
-                    </p>
-                  </div>
+                  <p className="mt-2 text-sm font-semibold text-zinc-950">
+                    {item.clientName}
+                  </p>
 
-                  <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3">
+                  <div className="mt-2 flex items-start gap-1.5 text-xs text-zinc-600">
+                    <CornerDownRight
+                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                        isPending ? 'text-amber-600' : 'text-zinc-400'
+                      }`}
+                    />
                     {isPending ? (
-                      <div className="text-xs text-amber-900">
-                        <p className="font-semibold">Подбираем у поставщиков</p>
-                        <p className="mt-0.5 text-amber-800/90">
-                          Не включена в текущий счёт и предварительный итог.
-                        </p>
-                      </div>
+                      <span className="font-medium text-amber-900">
+                        Подбираем у поставщиков — не включена в текущий расчёт
+                      </span>
                     ) : (
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-semibold tracking-wider text-blue-700 uppercase">
-                            Предложение поставщика
+                      <span>
+                        {item.supplierName}{' '}
+                        {item.supplierSku ? (
+                          <span className="font-mono-code ml-1 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-600">
+                            {item.supplierSku}
                           </span>
-                          {item.supplierSku ? (
-                            <span className="font-mono-code rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-600">
-                              {item.supplierSku}
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                          {item.supplierName}
-                        </p>
-                      </div>
+                        ) : null}
+                      </span>
                     )}
                   </div>
 
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-100 bg-slate-50/60 p-2.5 text-xs">
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-zinc-100 bg-zinc-50/70 p-2.5 text-xs">
                     <div>
-                      <span className="block text-[10px] text-slate-500">Кол-во</span>
-                      <span className="mt-0.5 block font-semibold text-slate-900 tabular-nums">
+                      <span className="block text-[10px] text-zinc-500">Кол-во</span>
+                      <span className="mt-0.5 block font-semibold text-zinc-900 tabular-nums">
                         {item.quantity} {item.unit}
                       </span>
                     </div>
                     <div>
-                      <span className="block text-[10px] text-slate-500">Цена</span>
-                      <span className="mt-0.5 block font-medium text-slate-800 tabular-nums">
+                      <span className="block text-[10px] text-zinc-500">Цена</span>
+                      <span className="mt-0.5 block font-medium text-zinc-700 tabular-nums">
                         {item.unitPriceKopecks !== null
                           ? formatMoneyKopecks(item.unitPriceKopecks)
                           : 'Уточняется'}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="block text-[10px] text-slate-500">Сумма</span>
+                      <span className="block text-[10px] text-zinc-500">Сумма</span>
                       {item.lineTotalKopecks !== null ? (
-                        <span className="mt-0.5 block font-bold text-slate-900 tabular-nums">
+                        <span className="mt-0.5 block font-bold text-zinc-950 tabular-nums">
                           {formatMoneyKopecks(item.lineTotalKopecks)}
                         </span>
                       ) : (
-                        <span className="mt-0.5 block text-[11px] font-semibold text-amber-800">
+                        <span className="mt-0.5 block text-[11px] font-medium text-amber-800">
                           После подбора
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <p className="mt-2.5 text-xs text-slate-500">
+                  <p className="mt-2.5 text-xs text-zinc-500">
                     Отгрузка:{' '}
-                    <span className="font-medium text-slate-700">
-                      {item.shippingEta ?? 'Уточнится после подбора'}
+                    <span className="font-medium text-zinc-700">
+                      {item.shippingEta ?? 'После подбора'}
                     </span>
                   </p>
                 </article>

@@ -9,8 +9,8 @@
   }
 
   body {
-    background-color: #f2f4f8;
-    color: #0f172a;
+    background-color: #fafafb;
+    color: #09090b;
   }
 }
 
@@ -36,28 +36,22 @@
 }
 
 .bg-portal-canvas {
-  background-color: #f2f4f8;
-  background-image:
-    radial-gradient(ellipse 65% 380px at 18% 0%, rgba(37, 99, 235, 0.085), transparent 72%),
-    radial-gradient(ellipse 55% 340px at 84% 4%, rgba(6, 182, 212, 0.07), transparent 70%);
-}
-
-.vault-obsidian {
-  background-color: #0b1220;
-  background-image:
-    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
-    linear-gradient(135deg, #0b1220 0%, #111b33 55%, #172554 100%);
-  background-size: 16px 16px, 100% 100%;
+  background-color: #fafafb;
+  background-image: radial-gradient(
+    ellipse 70% 320px at 50% -40px,
+    rgba(24, 24, 27, 0.035),
+    transparent 70%
+  );
 }
 
 .stripe-amber {
-  background-color: #f59e0b;
+  background-color: #d97706;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.25),
-    rgba(255, 255, 255, 0.25) 6px,
-    transparent 6px,
-    transparent 12px
+    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.28) 5px,
+    transparent 5px,
+    transparent 10px
   );
 }
 
@@ -74,7 +68,7 @@
   background: linear-gradient(
     110deg,
     transparent 25%,
-    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.16) 50%,
     transparent 75%
   );
   transition: transform 0.65s ease;
@@ -87,12 +81,10 @@
 @keyframes amber-breathe {
   0%,
   100% {
-    opacity: 0.72;
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35);
+    opacity: 0.68;
   }
   50% {
     opacity: 1;
-    box-shadow: 0 0 10px 1px rgba(251, 191, 36, 0.55);
   }
 }
 
@@ -102,15 +94,15 @@
 
 @keyframes highlight-row {
   0% {
-    box-shadow: inset 3px 0 0 0 #d97706, 0 0 0 0 rgba(245, 158, 11, 0.35);
-    background-color: rgba(254, 243, 199, 0.9);
+    box-shadow: inset 2px 0 0 0 #d97706, 0 0 0 0 rgba(217, 119, 6, 0.25);
+    background-color: rgba(254, 243, 199, 0.85);
   }
   50% {
-    box-shadow: inset 3px 0 0 0 #d97706, 0 0 0 4px rgba(245, 158, 11, 0.18);
-    background-color: rgba(254, 243, 199, 0.75);
+    box-shadow: inset 2px 0 0 0 #d97706, 0 0 0 3px rgba(217, 119, 6, 0.14);
+    background-color: rgba(254, 243, 199, 0.65);
   }
   100% {
-    box-shadow: inset 3px 0 0 0 #f59e0b, 0 0 0 0 rgba(245, 158, 11, 0);
+    box-shadow: inset 2px 0 0 0 #d97706, 0 0 0 0 rgba(217, 119, 6, 0);
   }
 }
 

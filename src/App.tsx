@@ -4,10 +4,8 @@ import { DemoToolbar } from './components/DemoToolbar';
 import { Header } from './components/Header';
 import { InvoicePreviewModal } from './components/InvoicePreviewModal';
 import { ItemsSection, type ItemFilter } from './components/ItemsSection';
+import { OrderDetailsGrid } from './components/OrderDetailsGrid';
 import { OrderHeroCard } from './components/OrderHeroCard';
-import { OrderInsightsStrip } from './components/OrderInsightsStrip';
-import { OrderSummarySidebar } from './components/OrderSummarySidebar';
-import { OrderTimeline } from './components/OrderTimeline';
 import { StatusGuideModal } from './components/StatusGuideModal';
 import { SupportQuestionModal } from './components/SupportQuestionModal';
 import { ToastStack, type ToastMessage } from './components/ToastStack';
@@ -130,7 +128,59 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="bg-portal-canvas min-h-screen text-[#0F172A]">
+      <div className="bg-portal-canvas min-h-screen text-[#09090B]">
+        <Header
+          orderNumber={orderView.number}
+          onOpenGuide={() => setGuideOpen(true)}
+          onOpenSupport={() => setSupportModalOpen(true)}
+        />
+
+        <main className="mx-auto max-w-[1160px] space-y-6 px-4 py-8 pb-28 sm:px-6 lg:px-8">
+          <OrderHeroCard
+            order={orderView}
+            onSelectStep={setScenarioId}
+            onSimulateItem10Match={handleSimulateItem10Match}
+            onFocusPendingItem={handleFocusPendingItem}
+            onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
+            onDownloadPdf={() =>
+              addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
+            }
+          />
+
+          <ItemsSection
+            order={orderView}
+            filter={itemFilter}
+            onFilterChange={setItemFilter}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            highlightedItemId={highlightedItemId}
+            onFocusPendingItem={handleFocusPendingItem}
+            onSimulateItem10Match={handleSimulateItem10Match}
+            onCopiedSku={(sku) => addToast(`Артикул ${sku} скопирован`)}
+            onExportedCsv={() => addToast('Таблица позиций выгружена в CSV')}
+          />
+
+          <OrderDetailsGrid
+            order={orderView}
+            timelineEvents={combinedTimeline}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
+            onOpenSupportModal={() => setSupportModalOpen(true)}
+            onCopiedPayer={() =>
+              addToast(`Реквизиты ${orderView.payer.name} скопированы`)
+            }
+            onDownloadPdf={() =>
+              addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
+            }
+          />
+
+          <footer className="flex flex-col justify-between gap-2 border-t border-zinc-200/80 pt-6 text-xs text-zinc-500 sm:flex-row">
+            <span>Прототип кабинета покупателя · Заявка № {orderView.number}</span>
+            <span>Все реквизиты и документы учебные; счёт не предназначен для оплаты.</span>
+          </footer>
+        </main>
+
         <DemoToolbar
           scenarioId={scenarioId}
           paymentOverride={paymentOverride}
@@ -138,81 +188,6 @@ export function App() {
           onSelectPaymentOverride={setPaymentOverride}
           onReset={handleReset}
         />
-
-        <Header orderNumber={orderView.number} onOpenGuide={() => setGuideOpen(true)} />
-
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-6 lg:col-span-8">
-              <OrderHeroCard
-                order={orderView}
-                onSelectStep={setScenarioId}
-                onSimulateItem10Match={handleSimulateItem10Match}
-                onDownloadPdf={() =>
-                  addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
-                }
-              />
-
-              <OrderInsightsStrip
-                order={orderView}
-                selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
-              />
-
-              <div className="lg:hidden">
-                <OrderSummarySidebar
-                  order={orderView}
-                  onFocusPendingItem={handleFocusPendingItem}
-                  onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
-                  onOpenSupportModal={() => setSupportModalOpen(true)}
-                  onCopiedPayer={() =>
-                    addToast(`Реквизиты ${orderView.payer.name} скопированы`)
-                  }
-                  onDownloadPdf={() =>
-                    addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
-                  }
-                />
-              </div>
-
-              <ItemsSection
-                order={orderView}
-                filter={itemFilter}
-                onFilterChange={setItemFilter}
-                selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
-                highlightedItemId={highlightedItemId}
-                onFocusPendingItem={handleFocusPendingItem}
-                onSimulateItem10Match={handleSimulateItem10Match}
-                onCopiedSku={(sku) => addToast(`Артикул ${sku} скопирован`)}
-                onExportedCsv={() => addToast('Таблица позиций выгружена в CSV')}
-              />
-
-              <OrderTimeline events={combinedTimeline} />
-            </div>
-
-            <div className="hidden lg:col-span-4 lg:block">
-              <OrderSummarySidebar
-                order={orderView}
-                onFocusPendingItem={handleFocusPendingItem}
-                onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
-                onOpenSupportModal={() => setSupportModalOpen(true)}
-                onCopiedPayer={() =>
-                  addToast(`Реквизиты ${orderView.payer.name} скопированы`)
-                }
-                onDownloadPdf={() =>
-                  addToast(`Скачивается счёт ${orderView.invoice.number}`, 'info')
-                }
-              />
-            </div>
-          </div>
-        </main>
-
-        <footer className="mt-10 border-t border-slate-200/80 bg-white py-5">
-          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-            <span>Прототип кабинета покупателя · Заявка № {orderView.number}</span>
-            <span>Все реквизиты и документы учебные; счёт не предназначен для оплаты.</span>
-          </div>
-        </footer>
 
         <StatusGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
         <InvoicePreviewModal
