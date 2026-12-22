@@ -37,7 +37,7 @@ export function InvoicePreviewModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="invoice-preview-title"
@@ -48,22 +48,22 @@ export function InvoicePreviewModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-900">
                   <FileText className="h-4 w-4" />
                 </div>
                 <div>
                   <h2
                     id="invoice-preview-title"
-                    className="font-display text-sm font-bold text-slate-900 sm:text-base"
+                    className="font-display text-sm font-bold text-zinc-950 sm:text-base"
                   >
                     Счёт № {order.invoice.number} · {order.invoiceTypeLabel}
                   </h2>
-                  <p className="text-xs text-slate-500">{order.invoice.note}</p>
+                  <p className="text-xs text-zinc-500">{order.invoice.note}</p>
                 </div>
               </div>
 
@@ -72,7 +72,7 @@ export function InvoicePreviewModal({
                   href={order.invoice.url}
                   download={`invoice-${order.invoice.number}.pdf`}
                   onClick={onDownloadPdf}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-800"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Скачать PDF</span>
@@ -81,7 +81,7 @@ export function InvoicePreviewModal({
                   href={order.invoice.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Открыть PDF</span>
@@ -90,7 +90,7 @@ export function InvoicePreviewModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Закрыть предпросмотр"
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
                 >
                   <X className="h-5 w-5" />
                 </button>

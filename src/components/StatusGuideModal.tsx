@@ -31,7 +31,7 @@ export function StatusGuideModal({ open, onClose }: StatusGuideModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="status-guide-title"
@@ -42,18 +42,18 @@ export function StatusGuideModal({ open, onClose }: StatusGuideModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-zinc-100 pb-4">
               <div>
                 <h2
                   id="status-guide-title"
-                  className="font-display text-lg font-bold text-slate-900"
+                  className="font-display text-lg font-bold text-zinc-950"
                 >
                   Как устроены статусы заявки и оплаты
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-zinc-500">
                   Процесс подбора и отгрузки отделён от финансового статуса оплаты счёта.
                 </p>
               </div>
@@ -61,7 +61,7 @@ export function StatusGuideModal({ open, onClose }: StatusGuideModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Закрыть окно"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
               >
                 <X className="h-5 w-5" />
               </button>

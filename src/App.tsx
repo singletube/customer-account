@@ -79,6 +79,18 @@ export function App() {
     [orderView.timeline, userQuestions]
   );
 
+  function handleSelectScenario(next: OrderProcessingStatus) {
+    setScenarioId(next);
+    if (next === 'received' && itemFilter === 'matched') {
+      setItemFilter('all');
+    } else if (
+      (next === 'proposal_ready' || next === 'fulfilling' || next === 'completed') &&
+      itemFilter === 'pending'
+    ) {
+      setItemFilter('all');
+    }
+  }
+
   function handleReset() {
     setScenarioId('matching');
     setPaymentOverride(null);
@@ -138,7 +150,7 @@ export function App() {
         <main className="mx-auto max-w-[1160px] space-y-6 px-4 py-8 pb-28 sm:px-6 lg:px-8">
           <OrderHeroCard
             order={orderView}
-            onSelectStep={setScenarioId}
+            onSelectStep={handleSelectScenario}
             onSimulateItem10Match={handleSimulateItem10Match}
             onFocusPendingItem={handleFocusPendingItem}
             onOpenInvoicePreview={() => setInvoicePreviewOpen(true)}
@@ -184,7 +196,7 @@ export function App() {
         <DemoToolbar
           scenarioId={scenarioId}
           paymentOverride={paymentOverride}
-          onSelectScenario={setScenarioId}
+          onSelectScenario={handleSelectScenario}
           onSelectPaymentOverride={setPaymentOverride}
           onReset={handleReset}
         />
